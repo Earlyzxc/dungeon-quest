@@ -105,12 +105,11 @@ def battle(monster):
                 print(f"The monster dropped {drops[0]}")
                 stats['inventory'].append(drops[0])
                 stats['gold'] = stats["gold"] + monster['gold']
-                exp_needed = BASE_EXP * stats["level"]
-                if stats["exp"] >= exp_needed:
-                    stats["level"] = stats['level'] + 1
+                while stats["exp"] >= BASE_EXP * stats["level"]:
+                    stats['exp'] =  stats['exp'] - (BASE_EXP * stats["level"])
                     stats["attack"] = stats["attack"] + ATTACK_PER_LEVEL
                     stats["maxHP"] = stats["maxHP"] + HP_PER_LEVEL
-                    stats['exp'] = stats["exp"] - exp_needed
+                    stats["level"] = stats['level'] + 1
                     stats["hp"] = stats["maxHP"]
                     print(f"You levelled up! you are now level {stats['level']}")
                     print(f"Name: {stats['name']}")
