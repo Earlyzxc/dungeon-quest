@@ -1,4 +1,5 @@
 import random
+import copy
 RUN_CHANCE = 70
 HP_RESTORE = 5
 LOST_GOLD = 5
@@ -7,6 +8,69 @@ CRIT_MULTIPLIER = 2
 BASE_EXP = 20
 ATTACK_PER_LEVEL = 5
 HP_PER_LEVEL = 10
+
+class Character:
+    def __init__(self, name, hp, attack):
+        self.name = name
+        self.hp = hp
+        self.attack = attack
+
+    def take_damage(self, amount):
+        print(f"{self.name} takes {amount} damage")
+        self.hp = max(self.hp - amount, 0)
+    
+    def is_dead(self):
+         return self.hp <= 0
+
+class Monster(Character):
+    def __init__(self, name, hp, attack, gold, exp, drops):
+        super().__init__(name, hp, attack)
+        self.gold = gold
+        self.exp = exp
+        self.drops = drops
+
+    def introduce(self):
+        print(f"Wild {self.name} has appeared!")
+
+
+class Player(Character):
+    def __init__(self, name):
+        super().__init__(name, 100, 15)
+        self.max_hp = 100
+        self.gold = 0
+        self.level = 1
+        self.exp = 0
+        self.inventory = []
+
+    def heal(self):
+        if "Healing Potion" not in self.inventory:
+            print("You have 0 Healing Potion")
+            return False
+        if self.hp == self.max_hp:
+            print("You have full hp")
+            return False
+        
+        self.hp = min(self.hp + HP_RESTORE, self.max_hp)
+        print(f"You healed now you have {self.hp} hp")
+        self.inventory.remove("Healing Potion")
+        hp_potion = self.inventory.count("Healing Potion")
+        if hp_potion <= 0:
+            print("You dont have healing potion left")
+        else:
+            print(f"You only have {hp_potion} healing potion left")
+        return True
+    def gain_exp(self, amount):
+        self.exp = self.exp + amount
+        while self.exp >= BASE_EXP * self.level:
+            self.exp =  self.exp - (BASE_EXP * self.level)
+            self.attack = self.attack + ATTACK_PER_LEVEL
+            self.max_hp = self.max_hp + HP_PER_LEVEL
+            self.level = self.level + 1
+            self.hp = self.max_hp
+            print(f"You levelled up! you are now level {self.level}")
+            print(f"Attack: {self.attack}")
+            print(f"Hp: {self.hp}/{self.max_hp}")
+
 
 print("WELCOME TO THE DUNGEON QUEST! ")
 print()
@@ -19,60 +83,27 @@ while True:
 
     break
 
-stats = {
-    "name": name,
-    "attack": 15,
-    "maxHP":100,
-    "hp": 100,
-    "gold": 0,
-    "inventory": ["Healing Potion", "Healing Potion", "Healing Potion"],
-    "level": 1,
-    "exp": 0
-}
+player = Player(name)
+for i in range(3):
+    player.inventory.append("Healing Potion")
 
 monsters = [
-    {
-        "name": "slime",
-        "attack": 5,
-        "maxHP":75,
-        "hp": 75,
-        "gold": 10,
-        "drops": ["Small goo", "Big goo", "Huge goo"],
-        "xp": 5
-    },
-    {
-        "name": "goblin",
-        "attack": 10,
-        "maxHP":40,
-        "hp": 40,
-        "gold": 15,
-        "drops": ["Small goblin ear", "Big goblin ear", "Huge goblin ear"],
-        "xp": 10
-    },
-    {
-        "name": "skeleton",
-        "attack": 15,
-        "maxHP":30,
-        "hp": 30,
-        "gold": 20,
-        "drops": ["Small bone", "Big bone", "Huge bone"],
-        "xp": 15
-    }
+    Monster("slime", 75, 5, 10, 5, ["Small goo", "Big goo", "Huge goo"]),
+    Monster("goblin", 40, 10, 15, 10, ["Small goblin ear", "Big goblin ear", "Huge goblin ear"]),
+    Monster("skeleton", 30, 15, 20, 15, ["Small bone", "Big bone", "Huge bone"])
 ]
 
 def encounter():
     monster = random.choice(monsters)
-    print(f"wild {monster['name']} has appeared! ")
+    monster.introduce()
     return monster
 
 
 def battle(monster):
     print()
-    monster = monster.copy()
-    print(f"Battle started against {monster['name']}!")
-
-    print(f"Your HP: {stats['hp']}")
-    print(f"Enemy HP: {monster['hp']}")
+    monster = copy.copy(monster)
+    print(f"Your HP: {player.hp}")
+    print(f"Enemy HP: {monster.hp}")
     print()
 
     while True:
@@ -88,52 +119,26 @@ def battle(monster):
             continue
 
         if choice == 1:
-            damage = stats["attack"]
+            damage = player.attack
             if random.randint(1,100) <= CRIT_CHANCE:
                 damage = damage * CRIT_MULTIPLIER
-                print(f"Your attack crits and dealt {damage} damage")
-            else:
-                print(f"You attacked and dealt {damage} damage")
-            monster['hp'] = max(monster['hp'] - damage, 0)
-            print(f"Enemy has {monster['hp']} hp left")
-            if monster['hp'] <= 0:
-                print(f"{monster['name']} has been slain")
-                stats["exp"] = stats["exp"] + monster['xp']
-                print(f"You gained {monster['xp']} exp")
-                print(f"You earned {monster['gold']} gold")
-                drops = random.choices(monster["drops"],weights=[96, 3, 1], k=1)
+                print("Critical Hit!")
+            monster.take_damage(damage)
+            print(f"Enemy has {monster.hp} hp left")
+            if monster.is_dead():
+                print(f"{monster.name} has been slain")
+                print(f"You earned {monster.gold} gold")
+                drops = random.choices(monster.drops,weights=[96, 3, 1], k=1)
                 print(f"The monster dropped {drops[0]}")
-                stats['inventory'].append(drops[0])
-                stats['gold'] = stats["gold"] + monster['gold']
-                while stats["exp"] >= BASE_EXP * stats["level"]:
-                    stats['exp'] =  stats['exp'] - (BASE_EXP * stats["level"])
-                    stats["attack"] = stats["attack"] + ATTACK_PER_LEVEL
-                    stats["maxHP"] = stats["maxHP"] + HP_PER_LEVEL
-                    stats["level"] = stats['level'] + 1
-                    stats["hp"] = stats["maxHP"]
-                    print(f"You levelled up! you are now level {stats['level']}")
-                    print(f"Name: {stats['name']}")
-                    print(f"Attack: {stats['attack']}")
-                    print(f"Hp: {stats['hp']}/{stats['maxHP']}")
-
-                print(f"You have now {stats['exp']}/{BASE_EXP * stats['level']} exp")
+                player.inventory.append(drops[0])
+                player.gold = player.gold + monster.gold
+                print(f"You gained {monster.exp} exp")
+                player.gain_exp(monster.exp)
+                print(f"You have now {player.exp}/{BASE_EXP * player.level} exp")
                 break
         elif choice == 2:
-            if stats["inventory"].count("Healing Potion") <= 0:
-                print("You ran out of healing potion! ")
+            if not player.heal():
                 continue
-            elif stats['hp'] == stats["maxHP"]:
-                print("Your hp is full!")
-                continue
-            else:
-                stats['hp'] = min(stats["hp"] + HP_RESTORE, stats["maxHP"])
-                print(f"You healed now you have {stats['hp']} hp")
-                stats["inventory"].remove("Healing Potion")
-                hp_potion = stats["inventory"].count("Healing Potion")
-                if hp_potion <= 0:
-                    print("You dont have healing potion left")
-                else:
-                    print(f"You only have {hp_potion} healing potion left")
         elif choice == 3:
             if random.randint(1, 100) <= RUN_CHANCE:
                 print("You successfully ran away!")
@@ -145,21 +150,20 @@ def battle(monster):
             continue
 
         print()
-        print(f"You received {monster['attack']} damage!")
-        stats["hp"] = max(stats["hp"] - monster['attack'], 0)
-        print(f"Your remaining HP: {stats['hp']}")
+        player.take_damage(monster.attack)
+        print(f"Your remaining HP: {player.hp}")
 
-        if stats['hp'] <= 0:
+        if player.is_dead():
             print("You died! Better luck next time!")
             print()
 
-            gold_to_lose = min(stats['gold'], LOST_GOLD)
-            stats["gold"] -= gold_to_lose
+            gold_to_lose = min(player.gold, LOST_GOLD)
+            player.gold -= gold_to_lose
 
             print(f"You lost: {gold_to_lose} gold")
-            print(f"Remaining Gold: {stats['gold']}")
+            print(f"Remaining Gold: {player.gold}")
 
-            stats['hp'] = stats["maxHP"]
+            player.hp = player.max_hp
             break
 
 while True:
@@ -180,22 +184,22 @@ while True:
         monster = encounter()
         battle(monster)
     elif choice == 2:
-        print(f"Name: {stats['name']}")
-        print(f"Attack: {stats['attack']}")
-        print(f"Hp: {stats['hp']}/{stats['maxHP']}")
-        print(f"Gold: {stats['gold']}")
-        print(f"Level: {stats['level']}")
-        print(f"Exp: {stats['exp']}/{BASE_EXP * stats['level']}")
+        print(f"Name: {player.name}")
+        print(f"Attack: {player.attack}")
+        print(f"Hp: {player.hp}/{player.max_hp}")
+        print(f"Gold: {player.gold}")
+        print(f"Level: {player.level}")
+        print(f"Exp: {player.exp}/{BASE_EXP * player.level}")
     elif choice == 3:
         shown = []
-        if not stats["inventory"]:
+        if not player.inventory:
             print("Bag is empty")
         else:
-            for item in stats["inventory"]:
+            for item in player.inventory:
                 if item in shown:
                     continue
                 else:
-                    print(f"{item} x{stats['inventory'].count(item)}")
+                    print(f"{item} x{player.inventory.count(item)}")
                     shown.append(item)
                     
     elif choice == 4:
