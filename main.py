@@ -1,5 +1,7 @@
 import random
 import copy
+import json
+
 RUN_CHANCE = 70
 HP_RESTORE = 5
 LOST_GOLD = 5
@@ -8,6 +10,7 @@ CRIT_MULTIPLIER = 2
 BASE_EXP = 20
 ATTACK_PER_LEVEL = 5
 HP_PER_LEVEL = 10
+SAVE_FILE = "save.json"
 
 class Character:
     def __init__(self, name, hp, attack):
@@ -49,7 +52,7 @@ class Player(Character):
         if self.hp == self.max_hp:
             print("You have full hp")
             return False
-        
+
         self.hp = min(self.hp + HP_RESTORE, self.max_hp)
         print(f"You healed now you have {self.hp} hp")
         self.inventory.remove("Healing Potion")
@@ -59,6 +62,7 @@ class Player(Character):
         else:
             print(f"You only have {hp_potion} healing potion left")
         return True
+    
     def gain_exp(self, amount):
         self.exp = self.exp + amount
         while self.exp >= BASE_EXP * self.level:
@@ -71,21 +75,50 @@ class Player(Character):
             print(f"Attack: {self.attack}")
             print(f"Hp: {self.hp}/{self.max_hp}")
 
+    def to_dict(self):
+        return {
+            "name": self.name,
+            "hp": self.hp,
+            "max_hp": self.max_hp,
+            "attack": self.attack,
+            "gold": self.gold,
+            "level": self.level,
+            "exp": self.exp,
+            "inventory": self.inventory
+        }
+
+    @classmethod
+    def from_dict(cls, data):
+        player = cls(data['name'])
+        player.hp = data['hp']
+        player.max_hp = data['max_hp']
+        player.attack = data['attack']
+        player.gold = data['gold']
+        player.level = data['level']
+        player.exp = data['exp']
+        player.inventory = data['inventory']
+    
+        return player
 
 print("WELCOME TO THE DUNGEON QUEST! ")
 print()
-while True:
-    name = input("What's your name adventurer?: ").strip()
 
-    if not name:
-        print("Please! Enter your name")
-        continue
+try:
+    with open(SAVE_FILE, 'r') as file:
+        player = Player.from_dict(json.load(file))
+    print(f"Welcome Back {player.name}!")
+except (FileNotFoundError, json.JSONDecodeError, KeyError):
+    print("No valid save file. Starting new game...")
+    while True:
+        name = input("What's your name adventurer?: ").strip()
+        if not name:
+            print("Please! Enter your name")
+            continue
+        break
+    player = Player(name)
+    for i in range(3):
+        player.inventory.append("Healing Potion")
 
-    break
-
-player = Player(name)
-for i in range(3):
-    player.inventory.append("Healing Potion")
 
 monsters = [
     Monster("slime", 75, 5, 10, 5, ["Small goo", "Big goo", "Huge goo"]),
@@ -172,7 +205,8 @@ while True:
     print("1. Raid Dungeon (WIP)")
     print("2. View Stats")
     print("3. View Inventory")
-    print("4. Exit")
+    print("4. Save Game")
+    print("5. Exit")
 
     try: 
         choice = int(input("Enter a number: "))
@@ -201,8 +235,11 @@ while True:
                 else:
                     print(f"{item} x{player.inventory.count(item)}")
                     shown.append(item)
-                    
     elif choice == 4:
+        with open(SAVE_FILE, "w") as file:
+            json.dump(player.to_dict(), file)
+        print("Game Saved")
+    elif choice == 5:
         print("Thank you for playing!")
         break
     else:

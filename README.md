@@ -8,7 +8,7 @@ A text-based RPG where an adventurer travels around the world and defeats monste
 - [x] Phase 3: Loot and inventory
 - [x] Phase 4: Leveling (EXP and stats)
 - [x] Phase 5: Classes and OOP (Player, Monster, Item)
-- [ ] Phase 6: Save and load
+- [x] Phase 6: Save and load
 - [ ] Phase 7: Data and charts
 - [ ] Phase 8: Leaderboard website
 - [ ] Phase 9: Discord or Telegram bot
