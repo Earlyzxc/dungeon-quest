@@ -11,6 +11,7 @@ BASE_EXP = 20
 ATTACK_PER_LEVEL = 5
 HP_PER_LEVEL = 10
 SAVE_FILE = "save.json"
+HISTORY_FILE = "history.json"
 
 class Character:
     def __init__(self, name, hp, attack):
@@ -119,6 +120,11 @@ except (FileNotFoundError, json.JSONDecodeError, KeyError):
     for i in range(3):
         player.inventory.append("Healing Potion")
 
+try:
+    with open(HISTORY_FILE, 'r') as file:
+        history = json.load(file)
+except (FileNotFoundError, json.JSONDecodeError):
+    history = []
 
 monsters = [
     Monster("slime", 75, 5, 10, 5, ["Small goo", "Big goo", "Huge goo"]),
@@ -168,6 +174,11 @@ def battle(monster):
                 print(f"You gained {monster.exp} exp")
                 player.gain_exp(monster.exp)
                 print(f"You have now {player.exp}/{BASE_EXP * player.level} exp")
+                history.append({
+                    'fight': len(history) + 1,
+                    'gold': monster.gold,
+                    'exp': monster.exp
+                })
                 break
         elif choice == 2:
             if not player.heal():
@@ -238,6 +249,8 @@ while True:
     elif choice == 4:
         with open(SAVE_FILE, "w") as file:
             json.dump(player.to_dict(), file)
+        with open(HISTORY_FILE, 'w') as file:
+            json.dump(history, file)
         print("Game Saved")
     elif choice == 5:
         print("Thank you for playing!")
