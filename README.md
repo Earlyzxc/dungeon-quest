@@ -9,7 +9,7 @@ A text-based RPG where an adventurer travels around the world and defeats monste
 - [x] Phase 4: Leveling (EXP and stats)
 - [x] Phase 5: Classes and OOP (Player, Monster, Item)
 - [x] Phase 6: Save and load
-- [ ] Phase 7: Data and charts
+- [x] Phase 7: Data and charts
 - [ ] Phase 8: Leaderboard website
 - [ ] Phase 9: Discord or Telegram bot
 
@@ -20,5 +20,6 @@ A text-based RPG where an adventurer travels around the world and defeats monste
 3. Run the game:
 
 ```
+pip install matplotlib
 python main.py
 ```

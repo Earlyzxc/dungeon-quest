@@ -1,6 +1,7 @@
 import random
 import copy
 import json
+import matplotlib.pyplot as plt
 
 RUN_CHANCE = 70
 HP_RESTORE = 5
@@ -217,7 +218,8 @@ while True:
     print("2. View Stats")
     print("3. View Inventory")
     print("4. Save Game")
-    print("5. Exit")
+    print("5. View Chart")
+    print("6. Exit")
 
     try: 
         choice = int(input("Enter a number: "))
@@ -253,6 +255,25 @@ while True:
             json.dump(history, file)
         print("Game Saved")
     elif choice == 5:
+        if not history:
+            print("No data yet!")
+        else:
+            fights = []
+            gold = []
+            exp = []
+            for record in history:
+                fights.append(record['fight'])
+                gold.append(record['gold'])
+                exp.append(record['exp'])
+            plt.plot(fights, gold, marker = 'o', label = "Gold")
+            plt.plot(fights, exp, marker = 'o', label = "Exp")
+            plt.xlabel("Fights")
+            plt.xticks(fights)
+            plt.ylabel("Amount")
+            plt.title("Gold and Exp per fight")
+            plt.legend()
+            plt.show()
+    elif choice == 6:
         print("Thank you for playing!")
         break
     else:
