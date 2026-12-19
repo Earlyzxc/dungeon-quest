@@ -13,6 +13,7 @@ ATTACK_PER_LEVEL = 5
 HP_PER_LEVEL = 10
 SAVE_FILE = "save.json"
 HISTORY_FILE = "history.json"
+LEADERBOARD_FILE = 'leaderboard.json'
 
 class Character:
     def __init__(self, name, hp, attack):
@@ -102,6 +103,14 @@ class Player(Character):
     
         return player
 
+def update_board(board, name, level, gold):
+    for entry in board:
+        if entry['name'] == name:
+            entry['level'] = level
+            entry['gold'] = gold
+            return
+    board.append({"name": name, "level": level, "gold": gold})
+
 print("WELCOME TO THE DUNGEON QUEST! ")
 print()
 
@@ -126,6 +135,12 @@ try:
         history = json.load(file)
 except (FileNotFoundError, json.JSONDecodeError):
     history = []
+
+try:
+    with open(LEADERBOARD_FILE, 'r') as file:
+        leaderboard = json.load(file)
+except (FileNotFoundError, json.JSONDecodeError):
+    leaderboard = []
 
 monsters = [
     Monster("slime", 75, 5, 10, 5, ["Small goo", "Big goo", "Huge goo"]),
@@ -253,6 +268,9 @@ while True:
             json.dump(player.to_dict(), file)
         with open(HISTORY_FILE, 'w') as file:
             json.dump(history, file)
+        update_board(leaderboard, player.name, player.level, player.gold)
+        with open(LEADERBOARD_FILE, 'w') as file:
+            json.dump(leaderboard, file)
         print("Game Saved")
     elif choice == 5:
         if not history:
