@@ -1,0 +1,21 @@
+<style>
+  table, th, td { border: 1px solid black; border-collapse: collapse; padding: 6px; }
+</style>
+
+<h1>Dungeon Quest Leaderboard</h1>
+<table>
+  <tr>
+    <th>Rank</th>
+    <th>Name</th>
+    <th>Level</th>
+    <th>Gold</th>
+  </tr>
+  {% for p in players %}
+  <tr>
+    <td>{{ loop.index }}</td>
+    <td>{{ p.name }}</td>
+    <td>{{ p.level }}</td>
+    <td>{{ p.gold }}</td>
+  </tr>
+  {% endfor %}
+</table>

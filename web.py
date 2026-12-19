@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, render_template
 import json
 
 LEADERBOARD_FILE = "leaderboard.json"
@@ -16,11 +16,7 @@ def home():
         return "<h1>Leaderboard</h1><p>No players yet.</p>"
 
     ranked = sorted(leaderboard, key=lambda p: (p['level'], p['gold']), reverse=True)
-    html = "<h1>Dungeon Quest Leaderboard</h1><table><tr><th>Rank</th><th>Name</th><th>Level</th><th>Gold</th></tr>"
-    for rank, p in enumerate(ranked, start=1):
-        html = html + f"<tr><td>{rank}</td><td>{p['name']}</td><td>{p['level']}</td><td>{p['gold']}</td></tr>"
-    html = html + "</table>"
-    return html
+    return render_template("board.html", players=ranked)
 
 
 if __name__ == "__main__":

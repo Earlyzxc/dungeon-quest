@@ -10,7 +10,7 @@ A text-based RPG where an adventurer travels around the world and defeats monste
 - [x] Phase 5: Classes and OOP (Player, Monster, Item)
 - [x] Phase 6: Save and load
 - [x] Phase 7: Data and charts
-- [ ] Phase 8: Leaderboard website
+- [x] Phase 8: Leaderboard website
 - [ ] Phase 9: Discord or Telegram bot
 
 ## How to run
@@ -20,6 +20,7 @@ A text-based RPG where an adventurer travels around the world and defeats monste
 3. Run the game:
 
 ```
-pip install matplotlib
-python main.py
+pip install matplotlib flask
+python main.py        # play the game
+python web.py         # show the leaderboard at http://127.0.0.1:5000
 ```
