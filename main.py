@@ -261,16 +261,21 @@ while True:
             fights = []
             gold = []
             exp = []
+            running = 0
+            total_gold = []
             for record in history:
                 fights.append(record['fight'])
                 gold.append(record['gold'])
                 exp.append(record['exp'])
+                running = running + record['gold']
+                total_gold.append(running)
             plt.plot(fights, gold, marker = 'o', label = "Gold")
             plt.plot(fights, exp, marker = 'o', label = "Exp")
+            plt.plot(fights, total_gold, marker='o', label="Total Gold")
             plt.xlabel("Fights")
             plt.xticks(fights)
             plt.ylabel("Amount")
-            plt.title("Gold and Exp per fight")
+            plt.title("Gold, Exp and Total Gold")
             plt.legend()
             plt.show()
     elif choice == 6:
