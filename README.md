@@ -11,7 +11,7 @@ A text-based RPG where an adventurer travels around the world and defeats monste
 - [x] Phase 6: Save and load
 - [x] Phase 7: Data and charts
 - [x] Phase 8: Leaderboard website
-- [ ] Phase 9: Discord or Telegram bot
+- [x] Phase 9: Discord or Telegram bot
 
 ## How to run
 
