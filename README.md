@@ -21,6 +21,8 @@ A text-based RPG where an adventurer travels around the world and defeats monste
 
 ```
 pip install matplotlib flask
+pip install discord.py python-dotenv
 python main.py        # play the game
 python web.py         # show the leaderboard at http://127.0.0.1:5000
+python bot.py      # needs a .env file with DISCORD_TOKEN
 ```
