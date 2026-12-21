@@ -1,5 +1,5 @@
 import matplotlib.pyplot as plt
-from models import Player, BASE_EXP
+from models import Player, Item, BASE_EXP
 from storage import update_board, load_json, save_json, SAVE_FILE, HISTORY_FILE, LEADERBOARD_FILE
 from battle import battle, encounter
 
@@ -28,7 +28,7 @@ if data is None:
         break
     player = Player(name)
     for i in range(3):
-        player.inventory.append("Healing Potion")
+        player.inventory.append(Item("Healing Potion", "potion", 20, heal=5) )
 
 while True:
 
@@ -62,11 +62,11 @@ while True:
             print("Bag is empty")
         else:
             for item in player.inventory:
-                if item in shown:
+                if item.name in shown:
                     continue
-                else:
-                    print(f"{item} x{player.inventory.count(item)}")
-                    shown.append(item)
+
+                print(f"{item.name} x{player.count_item(item.name)}")
+                shown.append(item.name)
     elif choice == 4:
         save_json(HISTORY_FILE, history)
         update_board(leaderboard, player.name, player.level, player.gold)

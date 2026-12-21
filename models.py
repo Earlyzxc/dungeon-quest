@@ -1,4 +1,3 @@
-HP_RESTORE = 5
 BASE_EXP = 20
 ATTACK_PER_LEVEL = 5
 HP_PER_LEVEL = 10
@@ -26,6 +25,19 @@ class Monster(Character):
     def introduce(self):
         print(f"Wild {self.name} has appeared!")
 
+class Item:
+    def __init__(self, name, kind, value, heal=0):
+        self.name = name
+        self.kind = kind
+        self.value = value
+        self.heal = heal
+
+    def to_dict(self):
+        return {"name": self.name, "kind": self.kind, "value": self.value, "heal": self.heal}
+
+    @classmethod
+    def from_dict(cls, data):
+        return cls(data['name'], data['kind'], data['value'], data['heal'])
 
 class Player(Character):
     def __init__(self, name):
@@ -37,18 +49,24 @@ class Player(Character):
         self.inventory = []
 
     def heal(self):
-        if "Healing Potion" not in self.inventory:
+        if self.count_item("Healing Potion") == 0:
             print("You have 0 Healing Potion")
             return False
         if self.hp == self.max_hp:
             print("You have full hp")
             return False
 
-        self.hp = min(self.hp + HP_RESTORE, self.max_hp)
+        potion = None
+        for item in self.inventory:
+            if item.name == "Healing Potion":
+                potion = item
+                break
+
+        self.hp = min(self.hp + potion.heal, self.max_hp)
         print(f"You healed now you have {self.hp} hp")
-        self.inventory.remove("Healing Potion")
-        hp_potion = self.inventory.count("Healing Potion")
-        if hp_potion <= 0:
+        self.remove_item("Healing Potion")
+        hp_potion = self.count_item("Healing Potion")
+        if hp_potion == 0:
             print("You dont have healing potion left")
         else:
             print(f"You only have {hp_potion} healing potion left")
@@ -75,7 +93,7 @@ class Player(Character):
             "gold": self.gold,
             "level": self.level,
             "exp": self.exp,
-            "inventory": self.inventory
+            "inventory": [item.to_dict() for item in self.inventory]
         }
 
     @classmethod
@@ -87,6 +105,20 @@ class Player(Character):
         player.gold = data['gold']
         player.level = data['level']
         player.exp = data['exp']
-        player.inventory = data['inventory']
+        player.inventory = [Item.from_dict(item) for item in data['inventory']]
     
         return player
+    
+    def count_item(self, name):
+        count = 0
+        for item in self.inventory:
+            if item.name == name:
+                count = count + 1
+        return count
+
+    def remove_item(self, name):
+        for item in self.inventory:
+            if item.name == name:
+                self.inventory.remove(item)
+                return True
+        return False

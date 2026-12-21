@@ -1,6 +1,6 @@
 import random
 import copy
-from models import Monster, BASE_EXP
+from models import Monster, Item, BASE_EXP
 
 RUN_CHANCE = 70
 LOST_GOLD = 5
@@ -8,9 +8,23 @@ CRIT_CHANCE = 15
 CRIT_MULTIPLIER = 2
 
 monsters = [
-    Monster("slime", 75, 5, 10, 5, ["Small goo", "Big goo", "Huge goo"]),
-    Monster("goblin", 40, 10, 15, 10, ["Small goblin ear", "Big goblin ear", "Huge goblin ear"]),
-    Monster("skeleton", 30, 15, 20, 15, ["Small bone", "Big bone", "Huge bone"])
+    Monster("slime", 75, 5, 10, 5, [
+        Item("Small goo", "Material", 5),
+        Item("Big goo", "Material", 15),
+        Item("Huge goo", "Material", 30)
+        ]),
+    
+    Monster("goblin", 40, 10, 15, 10, [
+        Item("Small goblin ear", "Material", 10),
+        Item("Big goblin ear", "Material", 25),
+        Item("Huge goblin ear", "Material", 50)
+        ]),
+
+    Monster("skeleton", 30, 15, 20, 15, [
+        Item("Small bone", "Material", 15),
+        Item("Big bone", "Material", 30),
+        Item("Huge bone", "Material", 75)
+        ])
 ]
 
 def encounter():
@@ -47,9 +61,11 @@ def battle(player, monster, history):
             if monster.is_dead():
                 print(f"{monster.name} has been slain")
                 print(f"You earned {monster.gold} gold")
-                drops = random.choices(monster.drops,weights=[96, 3, 1], k=1)
-                print(f"The monster dropped {drops[0]}")
-                player.inventory.append(drops[0])
+
+                drop = random.choices(monster.drops,weights=[96, 3, 1], k=1)[0]
+                print(f"The monster dropped {drop.name}")
+                player.inventory.append(copy.copy(drop))
+
                 player.gold = player.gold + monster.gold
                 print(f"You gained {monster.exp} exp")
                 player.gain_exp(monster.exp)
