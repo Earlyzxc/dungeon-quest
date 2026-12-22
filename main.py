@@ -2,6 +2,7 @@ import matplotlib.pyplot as plt
 from models import Player, Item, BASE_EXP
 from storage import update_board, load_json, save_json, SAVE_FILE, HISTORY_FILE, LEADERBOARD_FILE
 from battle import battle, encounter
+from shop import shop_menu
 
 history = load_json(HISTORY_FILE, [])
 leaderboard = load_json(LEADERBOARD_FILE, [])
@@ -38,7 +39,8 @@ while True:
     print("3. View Inventory")
     print("4. Save Game")
     print("5. View Chart")
-    print("6. Exit")
+    print("6. Shop")
+    print("7. Exit")
 
     try: 
         choice = int(input("Enter a number: "))
@@ -97,7 +99,10 @@ while True:
             plt.title("Gold, Exp and Total Gold")
             plt.legend()
             plt.show()
+
     elif choice == 6:
+        shop_menu(player)
+    elif choice == 7:
         print("Thank you for playing!")
         break
     else:
